@@ -50,6 +50,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <assimp/ColorSpace.h>
 #include <assimp/color4.h>
+#include <assimp/defs.h>
 
 #include <memory>
 #include <vector>
@@ -62,17 +63,17 @@ namespace Assimp {
 /** Whether a material property holds a colour under the scene's colour-space contract:
  *  a float or double property of 3 or 4 components whose key starts with `$clr.`, or
  *  `$mat.volume.attenuationColor`. */
-bool IsColorProperty(const aiMaterialProperty &prop);
+ASSIMP_API bool IsColorProperty(const aiMaterialProperty &prop);
 
 /** Converts every colour in the scene, in place, from one encoding to another.
  *  A no-op unless exactly one side is ColorEncoding::SRGB. */
-void ConvertSceneColors(aiScene *scene, ColorEncoding from, ColorEncoding to);
+ASSIMP_API void ConvertSceneColors(aiScene *scene, ColorEncoding from, ColorEncoding to);
 
 /** Presents a scene's colours in a file encoding for as long as the guard lives, without copying
  *  meshes: colour property buffers and vertex-colour arrays are swapped for converted copies and
  *  the originals restored on destruction, also when an exception unwinds. The scene's other data is
  *  untouched. Used by the exporter on its no-copy path; not safe while another thread reads the scene. */
-class ScopedSceneColorEncoding {
+class ASSIMP_API ScopedSceneColorEncoding {
 public:
     ScopedSceneColorEncoding(const aiScene *scene, ColorEncoding target);
     ~ScopedSceneColorEncoding();

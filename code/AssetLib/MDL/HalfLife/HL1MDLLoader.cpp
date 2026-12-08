@@ -373,10 +373,10 @@ void HL1MDLLoader::read_texture(const Texture_HL1 *ptexture,
         out->a = 255;
     }
 
-    // Get the last palette color.
-    last_palette_color.r = pal[255 * 3];
-    last_palette_color.g = pal[255 * 3 + 1];
-    last_palette_color.b = pal[255 * 3 + 2];
+    // Get the last palette color, normalised to [0, 1] like every other material colour.
+    last_palette_color.r = pal[255 * 3] / 255.0f;
+    last_palette_color.g = pal[255 * 3 + 1] / 255.0f;
+    last_palette_color.b = pal[255 * 3 + 2] / 255.0f;
 }
 
 // ------------------------------------------------------------------------------------------------
