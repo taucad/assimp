@@ -49,8 +49,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/material.h>
 #include <assimp/scene.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <memory>
 #include <sstream>
 #include <string>
 
@@ -253,5 +255,38 @@ TEST(ColorSpaceTest, srgbImporterStoresLinearColors) {
     EXPECT_NEAR(scene->mMeshes[0]->mColors[0][0].g, kGreenLinearG, 1e-5f);
     EXPECT_NEAR(scene->mMeshes[0]->mColors[0][0].b, kGreenLinearB, 1e-5f);
     EXPECT_FLOAT_EQ(scene->mMeshes[0]->mColors[0][0].a, 1.0f);
+}
+#endif
+
+#if !defined(ASSIMP_BUILD_NO_EXPORT) && !defined(ASSIMP_BUILD_NO_PLY_EXPORTER) && !defined(ASSIMP_BUILD_NO_PLY_IMPORTER)
+// The PLY header must declare each vertex property the writer emits, or a reader misaligns every
+// column after the position: vertex colours and texture coordinates must survive a round trip.
+TEST(ColorSpaceTest, plyExportRoundTripsVertexColorsAndTextureCoordinates) {
+    for (const char *format : { "ply", "plyb" }) {
+        SCOPED_TRACE(format);
+        std::unique_ptr<aiScene> scene(MakeTriangleScene(aiColor4D(0.0f, kGreenLinearG, kGreenLinearB, 1.0f), true));
+        aiMesh *mesh = scene->mMeshes[0];
+        mesh->mNumUVComponents[0] = 2;
+        mesh->mTextureCoords[0] = new aiVector3D[3]{ aiVector3D(0.25f, 0.5f, 0), aiVector3D(0.75f, 0.5f, 0), aiVector3D(0.25f, 1, 0) };
+
+        Exporter exporter;
+        const aiExportDataBlob *blob = exporter.ExportToBlob(scene.get(), format);
+        ASSERT_NE(nullptr, blob) << exporter.GetErrorString();
+        const std::string header(static_cast<const char *>(blob->data), std::min<size_t>(blob->size, 512));
+        EXPECT_NE(std::string::npos, header.find(" s\n")) << header;
+        EXPECT_NE(std::string::npos, header.find("property uchar red\n")) << header;
+
+        Importer importer;
+        const aiScene *read = importer.ReadFileFromMemory(blob->data, blob->size, 0, "ply");
+        ASSERT_NE(nullptr, read) << importer.GetErrorString();
+        const aiMesh *back = read->mMeshes[0];
+        ASSERT_TRUE(back->HasVertexColors(0));
+        ASSERT_TRUE(back->HasTextureCoords(0));
+        EXPECT_NEAR(back->mColors[0][0].g, kGreenLinearG, 1e-5f);
+        EXPECT_NEAR(back->mColors[0][0].b, kGreenLinearB, 1e-5f);
+        EXPECT_FLOAT_EQ(back->mColors[0][0].a, 1.0f);
+        EXPECT_FLOAT_EQ(back->mTextureCoords[0][1].x, 0.75f);
+        EXPECT_FLOAT_EQ(back->mTextureCoords[0][1].y, 0.5f);
+    }
 }
 #endif

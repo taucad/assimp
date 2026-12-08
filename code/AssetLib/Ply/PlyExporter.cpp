@@ -194,6 +194,17 @@ PlyExporter::PlyExporter(std::streambuf* out, const char* _filename, const aiSce
     // and texture coordinates).
     for (unsigned int n = PLY_EXPORT_HAS_TEXCOORDS, c = 0; (components & n) && c != AI_MAX_NUMBER_OF_TEXTURECOORDS; n <<= 1, ++c) {
         if (!c) {
+            mOutput << "property " << typeName << " s" << endl;
+            mOutput << "property " << typeName << " t" << endl;
+        } else {
+            mOutput << "property " << typeName << " s" << c << endl;
+            mOutput << "property " << typeName << " t" << c << endl;
+        }
+    }
+
+    // The header declares exactly the properties each vertex line writes, in the same order.
+    for (unsigned int n = PLY_EXPORT_HAS_COLORS, c = 0; (components & n) && c != AI_MAX_NUMBER_OF_COLOR_SETS; n <<= 1, ++c) {
+        if (!c) {
             mOutput << "property " << "uchar" << " red" << endl;
             mOutput << "property " << "uchar" << " green" << endl;
             mOutput << "property " << "uchar" << " blue" << endl;
@@ -265,18 +276,10 @@ void PlyExporter::WriteMeshVerts(const aiMesh* m, unsigned int components) {
 
         for (unsigned int n = PLY_EXPORT_HAS_TEXCOORDS, c = 0; (components & n) && c != AI_MAX_NUMBER_OF_TEXTURECOORDS; n <<= 1, ++c) {
             if (m->HasTextureCoords(c)) {
-                if (m->mNumUVComponents[c] == 3) {
-                    mOutput <<
-                        " " << m->mTextureCoords[c][i].x <<
-                        " " << m->mTextureCoords[c][i].y <<
-                        " " << m->mTextureCoords[c][i].z;
-                } else if (m->mNumUVComponents[c] == 2) {
-                    mOutput <<
-                        " " << m->mTextureCoords[c][i].x <<
-                        " " << m->mTextureCoords[c][i].y;
-                } else {
-                    throw DeadlyExportError("Invalid number of texture coordinates detected: " + std::to_string(m->mNumUVComponents[c]));
-                }
+                // PLY declares two texture coordinates per set (s, t), as the binary writer does.
+                mOutput <<
+                    " " << m->mTextureCoords[c][i].x <<
+                    " " << m->mTextureCoords[c][i].y;
             } else {
                 mOutput << " -1.0 -1.0";
             }
@@ -290,7 +293,7 @@ void PlyExporter::WriteMeshVerts(const aiMesh* m, unsigned int components) {
                     " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].b)) <<
                     " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].a));
             } else {
-                mOutput << " 0 0 0";
+                mOutput << " 0 0 0 0";
             }
         }
 
