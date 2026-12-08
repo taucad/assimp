@@ -46,6 +46,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "FileSystemFilter.h"
 #include "Importer.h"
 #include <assimp/BaseImporter.h>
+#include "SceneColorSpace.h"
 #include <assimp/ByteSwapper.h>
 #include <assimp/ParsingUtils.h>
 #include <assimp/importerdesc.h>
@@ -194,6 +195,9 @@ aiScene *BaseImporter::ReadFile(Importer *pImp, const std::string &pFile, IOSyst
     // dispatch importing
     try {
         InternReadFile(pFile, sc.get(), &filter);
+
+        // The importer stored colours in its file's encoding; the scene holds linear colours.
+        ConvertSceneColors(sc.get(), GetColorEncoding(), ColorEncoding::Linear);
 
         // Before anything recurses into the node graph.
         EnforceNodeGraphLimits(sc.get(), static_cast<unsigned int>(std::max(1,

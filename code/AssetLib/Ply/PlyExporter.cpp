@@ -51,6 +51,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/IOSystem.hpp>
 #include <assimp/Exporter.hpp>
 #include <assimp/qnan.h>
+#include <assimp/ColorSpace.h>
 
 namespace Assimp {
 
@@ -284,10 +285,10 @@ void PlyExporter::WriteMeshVerts(const aiMesh* m, unsigned int components) {
         for (unsigned int n = PLY_EXPORT_HAS_COLORS, c = 0; (components & n) && c != AI_MAX_NUMBER_OF_COLOR_SETS; n <<= 1, ++c) {
             if (m->HasVertexColors(c)) {
                 mOutput <<
-                    " " << (int)(m->mColors[c][i].r * 255) <<
-                    " " << (int)(m->mColors[c][i].g * 255) <<
-                    " " << (int)(m->mColors[c][i].b * 255) <<
-                    " " << (int)(m->mColors[c][i].a * 255);
+                    " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].r)) <<
+                    " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].g)) <<
+                    " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].b)) <<
+                    " " << (int)Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].a));
             } else {
                 mOutput << " 0 0 0";
             }
@@ -339,18 +340,18 @@ void PlyExporter::WriteMeshVertsBinary(const aiMesh* m, unsigned int components)
         for (unsigned int n = PLY_EXPORT_HAS_COLORS, c = 0; (components & n) && c != AI_MAX_NUMBER_OF_COLOR_SETS; n <<= 1, ++c) {
             if (m->HasVertexColors(c)) {
                 unsigned char rgba[4] = {
-                    static_cast<unsigned char>(m->mColors[c][i].r * 255),
-                    static_cast<unsigned char>(m->mColors[c][i].g * 255),
-                    static_cast<unsigned char>(m->mColors[c][i].b * 255),
-                    static_cast<unsigned char>(m->mColors[c][i].a * 255)
+                    Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].r)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].g)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].b)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(m->mColors[c][i].a))
                 };
                 mOutput.write(reinterpret_cast<const char*>(&rgba), 4);
             } else {
                 unsigned char rgba[4] = {
-                    static_cast<unsigned char>(defaultColor.r * 255),
-                    static_cast<unsigned char>(defaultColor.g * 255),
-                    static_cast<unsigned char>(defaultColor.b * 255),
-                    static_cast<unsigned char>(defaultColor.a * 255)
+                    Assimp::QuantizeUnorm8(static_cast<float>(defaultColor.r)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(defaultColor.g)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(defaultColor.b)),
+                    Assimp::QuantizeUnorm8(static_cast<float>(defaultColor.a))
                 };
                 mOutput.write(reinterpret_cast<const char*>(&rgba), 4);
             }

@@ -69,6 +69,7 @@ void ExportScene3MF(const char *pFile, IOSystem *pIOSystem, const aiScene *pScen
 #include <assimp/Exporter.hpp>
 #include <assimp/IOStream.hpp>
 #include <assimp/IOSystem.hpp>
+#include <assimp/ColorSpace.h>
 
 #include "3MFXmlTags.h"
 #include "D3MFOpcPackage.h"
@@ -268,10 +269,10 @@ void D3MFExporter::writeBaseMaterials() {
             if (color.r <= 1 && color.g <= 1 && color.b <= 1 && color.a <= 1) {
 
                 hexDiffuseColor = ai_rgba2hex(
-                        (int)(((ai_real)color.r) * 255),
-                        (int)(((ai_real)color.g) * 255),
-                        (int)(((ai_real)color.b) * 255),
-                        (int)(((ai_real)color.a) * 255),
+                        (int)Assimp::QuantizeUnorm8(static_cast<float>(color.r)),
+                        (int)Assimp::QuantizeUnorm8(static_cast<float>(color.g)),
+                        (int)Assimp::QuantizeUnorm8(static_cast<float>(color.b)),
+                        (int)Assimp::QuantizeUnorm8(static_cast<float>(color.a)),
                         true);
 
             } else {

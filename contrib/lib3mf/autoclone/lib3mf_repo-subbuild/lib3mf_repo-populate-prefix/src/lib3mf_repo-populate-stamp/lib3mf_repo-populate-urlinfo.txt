@@ -1,0 +1,12 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The download step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+method=url
+command=/usr/bin/cmake;-P;/home/user/assimp/contrib/lib3mf/autoclone/lib3mf_repo-subbuild/lib3mf_repo-populate-prefix/src/lib3mf_repo-populate-stamp/download-lib3mf_repo-populate.cmake;COMMAND;/usr/bin/cmake;-P;/home/user/assimp/contrib/lib3mf/autoclone/lib3mf_repo-subbuild/lib3mf_repo-populate-prefix/src/lib3mf_repo-populate-stamp/verify-lib3mf_repo-populate.cmake;COMMAND;/usr/bin/cmake;-P;/home/user/assimp/contrib/lib3mf/autoclone/lib3mf_repo-subbuild/lib3mf_repo-populate-prefix/src/lib3mf_repo-populate-stamp/extract-lib3mf_repo-populate.cmake
+source_dir=/home/user/assimp/code/../contrib/lib3mf/autoclone/lib3mf_repo-src
+work_dir=/home/user/assimp/code/../contrib/lib3mf/autoclone
+url(s)=https://github.com/3MFConsortium/lib3mf/archive/20c335489c69d15c64f3eaf1e15143b8176901f5.tar.gz
+hash=SHA256=51fce5bbaae5f6009c6328f2548f5faf64cb5539e425b63693af32824ed90c2f
+no_extract=
+

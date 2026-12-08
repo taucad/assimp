@@ -96,6 +96,7 @@ SET( COMMON
   unit/utStringUtils.cpp
   unit/Common/utMaybe.cpp
   unit/Common/utMesh.cpp
+  unit/Common/utColorSpace.cpp
   unit/Common/utStandardShapes.cpp
   unit/Common/uiScene.cpp
   unit/Common/utLineSplitter.cpp

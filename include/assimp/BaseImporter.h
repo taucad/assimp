@@ -52,6 +52,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Exceptional.h"
 
 #include <assimp/types.h>
+#include <assimp/ColorSpace.h>
 #include <assimp/ProgressHandler.hpp>
 #include <exception>
 #include <set>
@@ -173,6 +174,15 @@ public:
     /** Called by #Importer::GetImporterInfo to get a description of
      *  some loader features. Importers must provide this information. */
     virtual const aiImporterDesc *GetInfo() const = 0;
+
+    // -------------------------------------------------------------------
+    /** The colour encoding of this importer's file format (see <assimp/ColorSpace.h>).
+     *  ReadFile converts the imported scene's colours from it to the linear working space,
+     *  so InternReadFile stores colours exactly as the file holds them. Display-referred sRGB
+     *  unless the format overrides it; it must match the format's exporter declaration. */
+    virtual ColorEncoding GetColorEncoding() const {
+        return ColorEncoding::SRGB;
+    }
 
     /**
      * Will be called only by scale process when scaling is requested.

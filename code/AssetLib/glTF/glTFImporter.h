@@ -66,6 +66,8 @@ public:
 
 protected:
     const aiImporterDesc *GetInfo() const override;
+    /// Linear: the format stores linear colours, matching its exporter.
+    ColorEncoding GetColorEncoding() const override { return ColorEncoding::Linear; }
     void InternReadFile(const std::string &pFile, aiScene *pScene, IOSystem *pIOHandler) override;
 
 private:
