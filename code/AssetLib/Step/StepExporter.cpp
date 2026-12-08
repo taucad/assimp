@@ -288,8 +288,19 @@ void StepExporter::WriteFile()
     for (unsigned int i=0; i<mScene->mNumMeshes; ++i)
     {
         aiMesh* mesh = mScene->mMeshes[i];
+
+        // A face without vertex colours takes its mesh's material diffuse colour, else the standard grey.
+        aiColor4D meshColor(0.8f, 0.8f, 0.8f, 1.0f);
+        if (mesh->mMaterialIndex < mScene->mNumMaterials && mScene->mMaterials[mesh->mMaterialIndex] != nullptr) {
+            aiColor4D diffuse;
+            if (mScene->mMaterials[mesh->mMaterialIndex]->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse) == aiReturn_SUCCESS) {
+                meshColor = diffuse;
+            }
+        }
+
         for (unsigned int j=0; j<mesh->mNumFaces; ++j)
         {
+            fColor = meshColor;
             aiFace* face = &(mesh->mFaces[j]);
 
             const int numIndices = face->mNumIndices;

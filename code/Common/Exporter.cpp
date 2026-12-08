@@ -65,6 +65,7 @@ Here we implement only the C++ interface (Assimp::Exporter).
 #include "Common/BaseProcess.h"
 #include "Common/ScenePrivate.h"
 #include "Common/UnitAxisContract.h"
+#include "Common/SceneColorSpace.h"
 #include "PostProcessing/CalcTangentsProcess.h"
 #include "PostProcessing/MakeVerboseFormat.h"
 #include "PostProcessing/JoinVerticesProcess.h"
@@ -196,24 +197,24 @@ static void setupExporterArray(std::vector<Exporter::ExportFormatEntry> &exporte
 
 #if !defined(ASSIMP_BUILD_NO_GLTF_EXPORTER) && !defined(ASSIMP_BUILD_NO_GLTF2_EXPORTER)
 	exporters.emplace_back("gltf2", "GL Transmission Format v. 2", "gltf", &ExportSceneGLTF2,
-			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType);
+			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType, ColorEncoding::Linear);
 	exporters.emplace_back("glb2", "GL Transmission Format v. 2 (binary)", "glb", &ExportSceneGLB2,
-			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType);
+			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType, ColorEncoding::Linear);
 #endif
 
 #if !defined(ASSIMP_BUILD_NO_GLTF_EXPORTER) && !defined(ASSIMP_BUILD_NO_GLTF1_EXPORTER)
 	exporters.emplace_back("gltf", "GL Transmission Format", "gltf", &ExportSceneGLTF,
-			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType);
+			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType, ColorEncoding::Linear);
 	exporters.emplace_back("glb", "GL Transmission Format (binary)", "glb", &ExportSceneGLB,
-			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType);
+			aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_SortByPType, ColorEncoding::Linear);
 #endif
 
 #ifndef ASSIMP_BUILD_NO_ASSBIN_EXPORTER
-	exporters.emplace_back("assbin", "Assimp Binary File", "assbin", &ExportSceneAssbin, 0);
+	exporters.emplace_back("assbin", "Assimp Binary File", "assbin", &ExportSceneAssbin, 0, ColorEncoding::Native);
 #endif
 
 #ifndef ASSIMP_BUILD_NO_ASSXML_EXPORTER
-	exporters.emplace_back("assxml", "Assimp XML Document", "assxml", &ExportSceneAssxml, 0);
+	exporters.emplace_back("assxml", "Assimp XML Document", "assxml", &ExportSceneAssxml, 0, ColorEncoding::Native);
 #endif
 
 #ifndef ASSIMP_BUILD_NO_X3D_EXPORTER
@@ -260,13 +261,13 @@ static void setupExporterArray(std::vector<Exporter::ExportFormatEntry> &exporte
 #endif
 
 #ifndef ASSIMP_BUILD_NO_ASSJSON_EXPORTER
-	exporters.emplace_back("assjson", "Assimp JSON Document", "json", &ExportAssimp2Json, 0);
+	exporters.emplace_back("assjson", "Assimp JSON Document", "json", &ExportAssimp2Json, 0, ColorEncoding::Native);
 #endif
 
 #ifndef ASSIMP_BUILD_NO_USD_EXPORTER
-	exporters.emplace_back("usda", "Universal Scene Description (ASCII)", "usda", &ExportSceneUSDA, 0);
-	exporters.emplace_back("usdc", "Universal Scene Description (Crate)", "usdc", &ExportSceneUSDC, 0);
-	exporters.emplace_back("usdz", "Universal Scene Description (USDZ)", "usdz", &ExportSceneUSDZ, 0);
+	exporters.emplace_back("usda", "Universal Scene Description (ASCII)", "usda", &ExportSceneUSDA, 0, ColorEncoding::Linear);
+	exporters.emplace_back("usdc", "Universal Scene Description (Crate)", "usdc", &ExportSceneUSDC, 0, ColorEncoding::Linear);
+	exporters.emplace_back("usdz", "Universal Scene Description (USDZ)", "usdz", &ExportSceneUSDZ, 0, ColorEncoding::Linear);
 #endif
 }
 
@@ -696,6 +697,15 @@ aiReturn Exporter::Export( const aiScene* pScene, const char* pFormatId, const c
                     proc.Execute(scenecopy.get());
                 }
 
+                // The scene holds linear colours; present them in the format's encoding while it writes.
+                // A copy is converted in place; the caller's scene is converted for the call and restored.
+                std::unique_ptr<ScopedSceneColorEncoding> colorEncoding;
+                if (scenecopy) {
+                    ConvertSceneColors(scenecopy.get(), ColorEncoding::Linear, exp.mColorEncoding);
+                } else {
+                    colorEncoding.reset(new ScopedSceneColorEncoding(pScene, exp.mColorEncoding));
+                }
+
                 ExportProperties emptyProperties;  // Never pass nullptr ExportProperties so Exporters don't have to worry.
                 ExportProperties* pProp = pProperties ? (ExportProperties*)pProperties : &emptyProperties;
         		pProp->SetPropertyBool("bJoinIdenticalVertices", pp & aiProcess_JoinIdenticalVertices);
@@ -765,6 +775,15 @@ const aiExportFormatDesc* Exporter::GetExportFormatDescription( size_t index ) c
     }
 
     return &pimpl->mExporters[index].mDescription;
+}
+
+// ------------------------------------------------------------------------------------------------
+ColorEncoding Exporter::GetExportFormatColorEncoding( size_t index ) const {
+	ai_assert(nullptr != pimpl);
+	if (index >= GetExportFormatCount()) {
+        return ColorEncoding::SRGB;
+    }
+    return pimpl->mExporters[index].mColorEncoding;
 }
 
 // ------------------------------------------------------------------------------------------------

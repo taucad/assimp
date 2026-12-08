@@ -113,7 +113,7 @@ public:
         // and should be the transparency color.
         aiColor3D transparency_color = {};
         scene->mMaterials[0]->Get(AI_MATKEY_COLOR_TRANSPARENT, transparency_color);
-        EXPECT_EQ(aiColor3D(0, 0, 255), transparency_color);
+        EXPECT_EQ(aiColor3D(0, 0, 1), transparency_color);
     }
 };
 

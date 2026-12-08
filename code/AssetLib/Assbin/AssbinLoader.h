@@ -75,6 +75,8 @@ public:
     bool CanRead(const std::string& pFile,
         IOSystem* pIOHandler, bool checkSig) const override;
     const aiImporterDesc* GetInfo() const override;
+    /// Native: assbin is a verbatim dump of the scene, written by the Native-declared assbin exporter.
+    ColorEncoding GetColorEncoding() const override { return ColorEncoding::Native; }
     void InternReadFile(
     const std::string& pFile,aiScene* pScene,IOSystem* pIOHandler) override;
     void ReadHeader();

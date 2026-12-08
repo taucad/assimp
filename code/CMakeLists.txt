@@ -64,6 +64,7 @@ SET( PUBLIC_HEADERS
   ${HEADER_PATH}/camera.h
   ${HEADER_PATH}/color4.h
   ${HEADER_PATH}/color4.inl
+  ${HEADER_PATH}/ColorSpace.h
   ${CMAKE_CURRENT_BINARY_DIR}/../include/assimp/config.h
   ${HEADER_PATH}/ColladaMetaData.h
   ${HEADER_PATH}/commonMetaData.h
@@ -213,6 +214,8 @@ SET( Common_SRCS
   Common/Base64.cpp
   Common/UnitAxisContract.h
   Common/UnitAxisContract.cpp
+  Common/SceneColorSpace.h
+  Common/SceneColorSpace.cpp
 )
 SOURCE_GROUP(Common FILES ${Common_SRCS})
 

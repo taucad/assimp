@@ -128,3 +128,4 @@ contrib/meshlab/autoclone
 contrib/web-ifc/autoclone
 # LightUSD repo, automatically cloned via CMake
 contrib/lightusd/autoclone
+contrib/lib3mf/autoclone

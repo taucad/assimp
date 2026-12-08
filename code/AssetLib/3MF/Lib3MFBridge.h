@@ -43,6 +43,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifdef ASSIMP_USE_LIB3MF
 
+#include <assimp/defs.h>
+
 #include <string>
 #include <vector>
 
@@ -58,7 +60,7 @@ class ExportProperties;
 
 namespace D3MF {
 
-class Lib3MFBridge {
+class ASSIMP_API Lib3MFBridge {
 public:
     static void ExportScene(const aiScene *pScene, const std::string &pFile, IOSystem *pIOSystem,
                             const ExportProperties *pProperties = nullptr);

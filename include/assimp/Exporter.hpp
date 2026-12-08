@@ -53,6 +53,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef ASSIMP_BUILD_NO_EXPORT
 
 #include "cexport.h"
+#include <assimp/ColorSpace.h>
 #include <map>
 #include <functional>
 
@@ -98,18 +99,26 @@ public:
         // Post-processing steps to be executed PRIOR to invoking mExportFunction
         unsigned int mEnforcePP;
 
+        // The colour encoding the format writes (see <assimp/ColorSpace.h>). Export converts the
+        // scene's linear colours to it before invoking mExportFunction, so the exporter writes
+        // colours as it finds them. Must match the format's importer declaration.
+        ColorEncoding mColorEncoding;
+
         // Constructor to fill all entries
-        ExportFormatEntry(const char *pId, const char *pDesc, const char *pExtension, fpExportFunc pFunction, unsigned int pEnforcePP = 0u) {
+        ExportFormatEntry(const char *pId, const char *pDesc, const char *pExtension, fpExportFunc pFunction,
+                unsigned int pEnforcePP = 0u, ColorEncoding pColorEncoding = ColorEncoding::SRGB) {
             mDescription.id = pId;
             mDescription.description = pDesc;
             mDescription.fileExtension = pExtension;
             mExportFunction = pFunction;
             mEnforcePP = pEnforcePP;
+            mColorEncoding = pColorEncoding;
         }
 
         ExportFormatEntry() :
                 mExportFunction(),
-                mEnforcePP() {
+                mEnforcePP(),
+                mColorEncoding(ColorEncoding::SRGB) {
             mDescription.id = nullptr;
             mDescription.description = nullptr;
             mDescription.fileExtension = nullptr;
@@ -290,6 +299,12 @@ public:
      * @return A description of that specific export format.
      *  NULL if pIndex is out of range. */
     const aiExportFormatDesc *GetExportFormatDescription(size_t pIndex) const;
+
+    // -------------------------------------------------------------------
+    /** Returns the colour encoding an export format writes (see <assimp/ColorSpace.h>).
+     *  @param pIndex Index of the export format, in the range [0, #GetExportFormatCount()).
+     *  @return The format's declared encoding; ColorEncoding::SRGB for an out-of-range index. */
+    ColorEncoding GetExportFormatColorEncoding(size_t pIndex) const;
 
     // -------------------------------------------------------------------
     /** Register a custom exporter. Custom export formats are limited to

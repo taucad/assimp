@@ -40,6 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "ScenePreprocessor.h"
+#include <assimp/ColorSpace.h>
 #include <assimp/ai_assert.h>
 #include <assimp/scene.h>
 #include <assimp/DefaultLogger.hpp>
@@ -79,7 +80,10 @@ void ScenePreprocessor::ProcessScene() {
         aiString name;
 
         scene->mMaterials[scene->mNumMaterials] = helper = new aiMaterial();
-        aiColor3D clr(0.6f, 0.6f, 0.6f);
+        // 60% display grey. The scene holds linear colours (<assimp/ColorSpace.h>), and this runs
+        // after the importer's colours were converted, so the default is authored linear here.
+        const float grey = SrgbToLinear(0.6f);
+        aiColor3D clr(grey, grey, grey);
         helper->AddProperty(&clr, 1, AI_MATKEY_COLOR_DIFFUSE);
 
         // setup the default name to make this material identifiable

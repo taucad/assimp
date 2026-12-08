@@ -56,6 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/IOStream.hpp>
 #include <assimp/IOSystem.hpp>
 #include <assimp/Exporter.hpp>
+#include <assimp/ColorSpace.h>
 
 #include <lib3mf_types.hpp>
 #include <lib3mf_abi.hpp>
@@ -246,10 +247,10 @@ aiMatrix4x4 lib3MFTransformToAiMatrix(const Lib3MF::sTransform &t) {
 
 Lib3MF::sColor aiColorToLib3MF(const aiColor4D &c) {
     Lib3MF::sColor color;
-    color.m_Red = static_cast<Lib3MF_uint8>(c.r * 255.0f);
-    color.m_Green = static_cast<Lib3MF_uint8>(c.g * 255.0f);
-    color.m_Blue = static_cast<Lib3MF_uint8>(c.b * 255.0f);
-    color.m_Alpha = static_cast<Lib3MF_uint8>(c.a * 255.0f);
+    color.m_Red = Assimp::QuantizeUnorm8(static_cast<float>(c.r));
+    color.m_Green = Assimp::QuantizeUnorm8(static_cast<float>(c.g));
+    color.m_Blue = Assimp::QuantizeUnorm8(static_cast<float>(c.b));
+    color.m_Alpha = Assimp::QuantizeUnorm8(static_cast<float>(c.a));
     return color;
 }
 

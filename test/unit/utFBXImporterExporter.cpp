@@ -58,6 +58,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstdio>
 #include <limits>
 
+#include <assimp/ColorSpace.h>
+
+namespace {
+// Material colours are linear in the scene: an sRGB file value v is stored as SrgbToLinear(v).
+void ExpectLinearOf(const aiColor3D &actual, const aiColor3D &srgb) {
+    EXPECT_FLOAT_EQ(Assimp::SrgbToLinear(srgb.r), actual.r);
+    EXPECT_FLOAT_EQ(Assimp::SrgbToLinear(srgb.g), actual.g);
+    EXPECT_FLOAT_EQ(Assimp::SrgbToLinear(srgb.b), actual.b);
+}
+} // namespace
+
 using namespace Assimp;
 
 class utFBXImporterExporter : public AbstractImportExportBase {
@@ -193,21 +204,21 @@ TEST_F(utFBXImporterExporter, importPhongMaterial) {
     float f;
     aiColor3D c;
 
-    // phong_cube.fbx has all properties defined
+    // phong_cube.fbx has all properties defined. FBX colours are sRGB; the scene holds them linear.
     EXPECT_EQ(mat->Get(AI_MATKEY_COLOR_DIFFUSE, c), aiReturn_SUCCESS);
-    EXPECT_EQ(c, aiColor3D(0.5, 0.25, 0.25));
+    ExpectLinearOf(c, aiColor3D(0.5, 0.25, 0.25));
     EXPECT_EQ(mat->Get(AI_MATKEY_COLOR_SPECULAR, c), aiReturn_SUCCESS);
-    EXPECT_EQ(c, aiColor3D(0.25, 0.25, 0.5));
+    ExpectLinearOf(c, aiColor3D(0.25, 0.25, 0.5));
     EXPECT_EQ(mat->Get(AI_MATKEY_SHININESS_STRENGTH, f), aiReturn_SUCCESS);
     EXPECT_EQ(f, 0.5f);
     EXPECT_EQ(mat->Get(AI_MATKEY_SHININESS, f), aiReturn_SUCCESS);
     EXPECT_EQ(f, 10.0f);
     EXPECT_EQ(mat->Get(AI_MATKEY_COLOR_AMBIENT, c), aiReturn_SUCCESS);
-    EXPECT_EQ(c, aiColor3D(0.125, 0.25, 0.25));
+    ExpectLinearOf(c, aiColor3D(0.125, 0.25, 0.25));
     EXPECT_EQ(mat->Get(AI_MATKEY_COLOR_EMISSIVE, c), aiReturn_SUCCESS);
-    EXPECT_EQ(c, aiColor3D(0.25, 0.125, 0.25));
+    ExpectLinearOf(c, aiColor3D(0.25, 0.125, 0.25));
     EXPECT_EQ(mat->Get(AI_MATKEY_COLOR_TRANSPARENT, c), aiReturn_SUCCESS);
-    EXPECT_EQ(c, aiColor3D(0.75, 0.5, 0.25));
+    ExpectLinearOf(c, aiColor3D(0.75, 0.5, 0.25));
     EXPECT_EQ(mat->Get(AI_MATKEY_OPACITY, f), aiReturn_SUCCESS);
     EXPECT_EQ(f, 0.5f);
 }
